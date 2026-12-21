@@ -70,7 +70,7 @@ Set output file(s). This can be either a PNG or JPEG file.
 
 ### -p *viewpoints*
 
-Whether to produce multiple images from all user viewpoints, ie. all viewpoints with a description. The description is also used in the output filename.
+Whether to produce multiple images from all user viewpoints, i.e. all viewpoints with a description. The description is also used in the output filename (-o filename.png becomes filename-description.png).
 
 ### -q *quality*
 

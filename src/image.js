@@ -161,7 +161,7 @@ async function generate (argv)
    {
       type: "boolean",
       alias: "p",
-      description: "Whether to produce multiple images from all user viewpoints, ie. all viewpoints with a description. The description is also used in the output filename.",
+      description: "Whether to produce multiple images from all user viewpoints, i.e. all viewpoints with a description. The description is also used in the output filename (-o filename.png becomes filename-description.png).",
       array: true,
       default: [false],
    })

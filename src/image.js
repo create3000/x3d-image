@@ -336,7 +336,7 @@ async function generate (argv)
       // Generate image(s).
 
       if (arg (args .viewpoints, i))
-         await generateImagesFromViewpoints (canvas, mimeType, arg (args .quality, i), output);
+         await generateImagesFromViewpoints (canvas, mimeType, arg (args .quality, i), output, args .log);
       else
          await generateImage (canvas, mimeType, arg (args .quality, i), output);
    }
@@ -359,10 +359,8 @@ async function generateImage (canvas, mimeType, quality, output)
    fs .writeFileSync (output, new DataView (await blob .arrayBuffer ()));
 }
 
-async function generateImagesFromViewpoints (canvas, mimeType, quality, output)
+async function generateImagesFromViewpoints (canvas, mimeType, quality, output, log)
 {
-   console .log ("viewpoints", output)
-
    const
       browser    = canvas .browser,
       viewpoints = browser .getActiveLayer () ?.getUserViewpoints ();
@@ -381,7 +379,8 @@ async function generateImagesFromViewpoints (canvas, mimeType, quality, output)
 
       const outputViewpoint = path .format (pathObject);
 
-      console .log ("viewpoints", outputViewpoint);
+      if (log)
+         console .log (outputViewpoint);
 
       browser .getActiveLayer () .getViewpointStack () .pushOnTop (viewpointNode);
 

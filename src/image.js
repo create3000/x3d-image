@@ -157,6 +157,14 @@ async function generate (argv)
       requiresArg: true,
       implies: "input",
    })
+   .option ("viewpoints",
+   {
+      type: "boolean",
+      alias: "p",
+      description: "Whether to produce multiple images from all user viewpoints, ie. all viewpoints with a description. The description is also used in the output filename.",
+      array: true,
+      default: [false],
+   })
    .option ("quality",
    {
       type: "number",
@@ -325,11 +333,12 @@ async function generate (argv)
       if (arg (args .delay, i))
          await sleep (arg (args .delay, i) * 1000);
 
-      // Generate image.
+      // Generate image(s).
 
-      const blob = await generateImage (canvas, mimeType, arg (args .quality, i));
-
-      fs .writeFileSync (output, new DataView (await blob .arrayBuffer ()));
+      if (arg (args .viewpoints, i))
+         await generateImagesFromViewpoints (canvas, mimeType, arg (args .quality, i), output);
+      else
+         await generateImage (canvas, mimeType, arg (args .quality, i), output);
    }
 
    browser .dispose ();
@@ -340,12 +349,51 @@ function arg (arg, i)
    return arg [i] ?? arg .at (-1);
 }
 
-async function generateImage (canvas, mimeType, quality)
+async function generateImage (canvas, mimeType, quality, output)
 {
-   return new Promise (resolve =>
+   const blob = await new Promise (resolve =>
    {
       canvas .toBlob (blob => resolve (blob), mimeType, quality);
    });
+
+   fs .writeFileSync (output, new DataView (await blob .arrayBuffer ()));
+}
+
+async function generateImagesFromViewpoints (canvas, mimeType, quality, output)
+{
+   console .log ("viewpoints", output)
+
+   const
+      browser    = canvas .browser,
+      viewpoints = browser .getActiveLayer () ?.getUserViewpoints ();
+
+   if (!viewpoints)
+      return;
+
+   for (const viewpointNode of viewpoints)
+   {
+      const
+         description = viewpointNode ._description .getValue (),
+         pathObject  = path .parse (output);
+
+      pathObject .base  = undefined;
+      pathObject .name += `-${description}`;
+
+      const outputViewpoint = path .format (pathObject);
+
+      console .log ("viewpoints", outputViewpoint);
+
+      browser .getActiveLayer () .getViewpointStack () .pushOnTop (viewpointNode);
+
+      await browser .nextFrame ();
+
+      const blob = await new Promise (resolve =>
+      {
+         canvas .toBlob (blob => resolve (blob), mimeType, quality);
+      });
+
+      fs .writeFileSync (outputViewpoint, new DataView (await blob .arrayBuffer ()));
+   }
 }
 
 const sleep = delay => new Promise (resolve => setTimeout (resolve, delay));

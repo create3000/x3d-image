@@ -68,6 +68,10 @@ Whether to use order independent transparency rendering technique.
 
 Set output file(s). This can be either a PNG or JPEG file.
 
+### -p *viewpoints*
+
+Whether to produce multiple images from all user viewpoints, ie. all viewpoints with a description. The description is also used in the output filename.
+
 ### -q *quality*
 
 A Number between 0 and 1 indicating the image quality to be used when creating images using file formats that support lossy compression (such as JPEG).

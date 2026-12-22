@@ -375,7 +375,7 @@ async function generateImagesFromViewpoints (canvas, mimeType, quality, output, 
          pathObject  = path .parse (output);
 
       pathObject .base  = undefined;
-      pathObject .name += `-${description}`;
+      pathObject .name += `-${description .replace (/\s+/, "_")}`;
 
       const outputViewpoint = path .format (pathObject);
 

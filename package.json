@@ -1,6 +1,6 @@
 {
   "name": "x3d-image",
-  "version": "3.2.9",
+  "version": "3.2.10",
   "description": "Render Image Files from X3D",
   "main": "src/main.js",
   "bin": {
